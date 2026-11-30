@@ -1,8 +1,8 @@
 """Collect daily prices of every KRX-listed stock from the data.go.kr OpenAPI.
 
 API: 금융위원회_주식시세정보 (GetStockSecuritiesInfoService_V2/getStockPriceInfo_V2).
-One request per trading day returns every listed stock (KOSPI, KOSDAQ, KONEX),
-so three years is ~750 requests and ~1.9 M rows.
+One request per trading day returns every listed stock (KOSPI, KOSDAQ, KONEX):
+2023-01 to 2026-11 is ~1,000 requests and ~2.6 M rows.
 
 Reproducibility (Week 5 pattern):
   * every response is cached (gzip) under data/raw/cache/<basDt>_<page>.json.gz, so an
@@ -97,7 +97,9 @@ def fetch_page(session: requests.Session, key: str, day: str, page: int, retries
         except (requests.RequestException, ApiError) as e:
             last_err = e
             time.sleep(2.0 * (attempt + 1))
-    raise ApiError(f"{day} page {page}: failed after {retries} attempts: {last_err}")
+    # requests puts the full URL, serviceKey included, in its error text
+    raise ApiError(f"{day} page {page}: failed after {retries} attempts: "
+                   f"{str(last_err).replace(key, '***')}")
 
 
 def items_of(doc: dict) -> list[dict]:
@@ -257,16 +259,21 @@ def main() -> int:
             # dropped right away: holding the raw JSON records of every day
             # until the pool closes peaked at ~4.6 GB RSS for 1,000 days.
             futs = {ex.submit(fetch_day_frame, key, d): d for d in days}
-            for fut in as_completed(futs):
-                frame, pg, cached = fut.result()
-                del futs[fut]
-                pages.extend(pg)
-                n_net += not cached
-                if frame is not None:  # holidays return no items
-                    frames.append(frame)
-                done += 1
-                if done % 50 == 0 or done == len(days):
-                    print(f"  {done}/{len(days)} days ({n_net} fetched from network)", flush=True)
+            try:
+                for fut in as_completed(futs):
+                    frame, pg, cached = fut.result()
+                    del futs[fut]
+                    pages.extend(pg)
+                    n_net += not cached
+                    if frame is not None:  # holidays return no items
+                        frames.append(frame)
+                    done += 1
+                    if done % 50 == 0 or done == len(days):
+                        print(f"  {done}/{len(days)} days ({n_net} fetched from network)", flush=True)
+            except BaseException:
+                # stop at the first failure (e.g. a bad key) instead of retrying every remaining day
+                ex.shutdown(wait=False, cancel_futures=True)
+                raise
         df = pd.concat(frames, ignore_index=True)
         manifest["requests"] = {"days": len(days), "trading_days": len(frames), "network": n_net,
                                 "pages": sorted(pages, key=lambda p: (p["basDt"], p["pageNo"]))}

@@ -75,7 +75,9 @@ def main() -> None:
         # do not move the price; only a >10 % change marks a split / bonus issue /
         # large rights offering. Big ones are also caught by the price-limit test.
         .withColumn("corp_action",
-                    F.abs(F.col("shares") / F.col("prev_shares") - 1) > SHARE_CHANGE_TOL)
+                    # try_divide: a missing share count (0) gives NULL, so the row is dropped,
+                    # instead of Spark 4's ANSI DIVIDE_BY_ZERO error
+                    F.abs(F.try_divide(F.col("shares"), F.col("prev_shares")) - 1) > SHARE_CHANGE_TOL)
         .withColumn("out_of_limit", (F.col("r") < LIMIT_LO) | (F.col("r") > LIMIT_HI))
     ).cache()
     flags = rets.agg(F.count("*").alias("n"),

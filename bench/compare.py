@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import csv
 import json
+import statistics
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -28,7 +29,7 @@ def load(impl):
 
 def main():
     data = {impl: load(impl) for impl, _, _ in IMPLS}
-    t_serial = statistics_median([m["serial_time_s"] for _, _, m in data.values()])
+    t_serial = statistics.median([m["serial_time_s"] for _, _, m in data.values()])
     meta = data["omp"][2]
 
     import matplotlib
@@ -107,12 +108,6 @@ def main():
     (RESULTS / "summary.md").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
     print("wrote results/compare.png, results/summary.md")
-
-
-def statistics_median(xs):
-    xs = sorted(xs)
-    m = len(xs) // 2
-    return xs[m] if len(xs) % 2 else 0.5 * (xs[m - 1] + xs[m])
 
 
 if __name__ == "__main__":
