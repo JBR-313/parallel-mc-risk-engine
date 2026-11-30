@@ -21,7 +21,8 @@ the market data of every listed Korean stock and parallel computing.
    matrix of the 200 largest stocks.
 3. **Simulate risk at scale.** Use the covariance matrix in a Monte Carlo model (correlated
    geometric Brownian motion) to simulate one million ten-day futures of the portfolio, and read
-   its Value-at-Risk (VaR) and Conditional VaR (CVaR).
+   its Value-at-Risk (VaR) and Conditional VaR (CVaR). With the same model, price European call
+   options on each stock and on the whole basket.
 4. **Parallelize and measure.** Implement the simulator in serial C, OpenMP, MPI and JAX, check
    that they agree, and measure speedup and strong and weak scaling.
 
@@ -82,6 +83,18 @@ independent NumPy and JAX implementations within 0.7 % of the C result for VaR99
 With 99 % probability the portfolio loses no more than 9.64 % in ten trading days; in the worst
 1 % of cases the average loss is 11.13 %.
 
+**Options.** The same simulator, switched to the risk-neutral drift (r = 3 %, an assumption),
+priced one-year at-the-money European calls on all 200 stocks and on the equally weighted basket
+(200,000 paths × 52 weekly steps, 14.4 s on 16 OpenMP threads):
+
+| Option | Price (share of spot) | Check against Black–Scholes |
+| --- | --- | --- |
+| 200 single-stock calls | mean 21.8 % (range 6.2–38.8 %); e.g. Samsung Electronics 39,978 KRW on a 201,500 KRW share | all 200 within 3 standard errors, 97 % within 2, mean 0.79 (as expected for pure sampling noise) |
+| Equal-weight basket call | 11.5 % ± 0.04 % | no closed form exists |
+
+The basket call costs about half of the average single-stock call: the correlation between the
+200 stocks is only about 0.23, so the basket is far less volatile than any one stock.
+
 **Speedup.** AMD Ryzen 7 7840HS (8 cores, 16 hardware threads), 7.5 GB RAM, WSL2. Strong scaling
 uses 100,000 paths × 10 steps; weak scaling uses 10,000 paths per worker; each point is the median
 of three runs. The serial C baseline takes 11.38 s.
@@ -134,6 +147,7 @@ make -C sim
 python sim/validate.py               # 18 checks
 python bench/scaling.py --impl omp   # also mpi, jax, jax_rbg
 python bench/compare.py              # results/compare.png and results/summary.md
+./build/mc_omp --mode option --paths 200000 --steps 52 --T 1 --r 0.03 --K 1.0   # option prices
 ```
 
 All benchmark tables and figures are in the `results/` folder of the repository.
@@ -152,6 +166,7 @@ All benchmark tables and figures are in the `results/` folder of the repository.
 | Nov 9 | — | API problem traced to the V2 endpoint; full real-data run (2.6 M rows); all implementations benchmarked on real data; `rbg` PRNG added after profiling JAX |
 | Nov 18 | — | Work merged into the main branch on GitHub |
 | Nov 22 | Slides (planned Dec 5) | Presentation slides prepared |
+| Nov 30 | — | Review against the original plan found the option-pricing result missing (only used in tests so far); run on the real top-200 portfolio and added. Audit fixes (API-key redaction, faster failure on a bad key) |
 | Dec 8 | Presentation | 5-minute talk in class (slides ready since Nov 22) |
 | Dec 16 | Final report | This report |
 

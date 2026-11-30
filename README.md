@@ -31,6 +31,18 @@ OpenMP 16 threads, 13.4 s; `results/var_top200_real.json`):
 | --- | --- | --- | --- |
 | 6.50 M KRW (6.50 %) | 8.42 M KRW (8.42 %) | 9.64 M KRW (9.64 %) | 11.13 M KRW (11.13 %) |
 
+European options on the same 200 stocks: one-year at-the-money calls, r = 3 % (assumed),
+200,000 paths x 52 weekly steps, risk-neutral drift, 14.4 s on 16 OpenMP threads
+(`results/options_top200_real.json`):
+
+| Option | Price (share of spot) | Check |
+| --- | --- | --- |
+| 200 single-stock calls | mean 21.8 % (6.2–38.8 %); e.g. Samsung Electronics 39,978 KRW on 201,500 | all within 3 SE of Black–Scholes, 97 % within 2 SE, mean 0.79 SE |
+| Equal-weight basket call | 11.5 % ± 0.04 % | no closed form |
+
+The basket call costs about half of the average single-stock call: diversification lowers the
+basket's volatility, and the option price follows.
+
 Scaling, Ryzen 7 7840HS (8 cores / 16 hardware threads), 7.5 GB RAM under WSL2:
 
 ![comparison](results/compare.png)
