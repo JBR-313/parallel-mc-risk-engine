@@ -6,5 +6,5 @@ pyspark
 pyarrow
 h5py
 matplotlib
-mpi4py
+markdown
 jax
