@@ -167,7 +167,7 @@ All benchmark tables and figures are in the `results/` folder of the repository.
 | Nov 18 | — | Work merged into the main branch on GitHub |
 | Nov 22 | Slides (planned Dec 5) | Presentation slides prepared |
 | Nov 30 | — | Review against the original plan found the option-pricing result missing (only used in tests so far); run on the real top-200 portfolio and added. Audit fixes (API-key redaction, faster failure on a bad key) |
-| Dec 8 | Presentation | 3–4 minute talk in class (the instructor shortened the 5-minute slot); slides ready since Nov 22, cut from 9 to 7 slides on Dec 2 |
+| Dec 8 | Presentation | 3–4 minute talk in Korean, at most 5 slides, as the instructor asked: core idea, why this project, course material used, difficulties. Slides first made on Nov 22 (9 slides), rebuilt on Dec 2; the longer version is kept for an optional recording |
 | Dec 16 | Final report | This report |
 
 Compared with the plan, the parallel implementations finished about two weeks early. The main delay
