@@ -19,7 +19,7 @@ import markdown
 HERE = Path(__file__).resolve().parent
 
 CSS = """
-@page { size: A4; margin: 18mm 16mm; }
+@page { size: A4; margin: 15mm 16mm; }
 body { font-family: "Inter", "Noto Sans CJK KR", "Noto Sans KR", "Helvetica Neue", Arial, sans-serif;
        font-size: 10.5pt; line-height: 1.5; color: #16202a; }
 h1 { font-size: 22pt; margin: 0 0 4pt; color: #13202e; }

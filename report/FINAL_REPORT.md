@@ -1,4 +1,4 @@
-# Parallel Monte Carlo Risk Engine
+# Portfolio Value-at-Risk Estimation with Parallel Monte Carlo
 
 **DCCS 410 Bigdata Distributed Processing System — Final Project Report**
 
@@ -133,7 +133,7 @@ Findings:
 | Ingestion peaked at 4.6 GB | Finished thread-pool futures kept every day's raw JSON until the end | Convert each day to a compact table inside the worker and drop each future once read | Peak memory 1.3 GB |
 | Only 371 of 937 days could be used for the covariance | Every change in share count (including small convertible-bond conversions) was treated as a split, and one such stock removed the whole date | Flag a corporate action only when shares change by more than 10 % | 865 usable days |
 | Spark could not read the Parquet files | pandas wrote nanosecond timestamps, which Spark rejects | Store dates as a `date` type | Fixed |
-| JAX stopped scaling near 4× | Random-number generation dominated and parallelized poorly | Profiled the step; added the `rbg` generator as an option | 4.1× → 6.6× on 16 cores |
+| JAX stopped scaling near 4× | JAX's default random-number generator (threefry) took 80 % of a step and parallelized poorly | Profiled the step; switched the generator from threefry to `rbg` (kept as an option) | 4.1× → 6.6× on 16 cores |
 
 ### 2.5 Reproducing the results
 
@@ -167,7 +167,7 @@ All benchmark tables and figures are in the `results/` folder of the repository.
 | Nov 18 | — | Work merged into the main branch on GitHub |
 | Nov 22 | Slides (planned Dec 5) | Presentation slides prepared |
 | Nov 30 | — | Review against the original plan found the option-pricing result missing (only used in tests so far); run on the real top-200 portfolio and added. Audit fixes (API-key redaction, faster failure on a bad key) |
-| Dec 8 | Presentation | 3–4 minute talk in Korean, at most 5 slides, as the instructor asked: core idea, why this project, course material used, difficulties. Slides first made on Nov 22 (9 slides), rebuilt on Dec 2; the longer version is kept for an optional recording |
+| Dec 8 | Presentation | Presented in class (10:00 session): a 3–4 minute talk in Korean with a cover and 5 slides, as the instructor asked: motivation, core idea, course material used, results with the technical bottlenecks, conclusion. Slides first made on Nov 22 (9 slides) and reworked Dec 2–8 |
 | Dec 16 | Final report | This report |
 
 Compared with the plan, the parallel implementations finished about two weeks early. The main delay
