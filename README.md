@@ -6,7 +6,7 @@ Estimates the Value-at-Risk of a top-200 KRX stock portfolio (and European optio
 correlated geometric Brownian motion fitted to every listed Korean stock, and measures the speedup
 from OpenMP, MPI and JAX.
 
-Final report: [report/FINAL_REPORT.md](report/FINAL_REPORT.md) ([PDF](report/FINAL_REPORT.pdf)).
+Final report (Korean): [report/FINAL_REPORT.md](report/FINAL_REPORT.md) ([PDF](report/FINAL_REPORT.pdf)); English version: [report/FINAL_REPORT_EN.md](report/FINAL_REPORT_EN.md) ([PDF](report/FINAL_REPORT_EN.pdf)).
 
 ## Pipeline
 
