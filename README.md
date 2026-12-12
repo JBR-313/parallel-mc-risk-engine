@@ -1,4 +1,4 @@
-# Parallel Monte Carlo Risk Engine
+# Portfolio Value-at-Risk Estimation with Parallel Monte Carlo
 
 Final project for DCCS 410 Bigdata Distributed Processing System (Korea University).
 
@@ -117,5 +117,5 @@ and JAX implementations.
 | Nov 8 | Scope extended from 8 stocks to the full KRX universe (top-200 portfolio); OpenMP and MPI versions | done |
 | Nov 8 | JAX version | done |
 | Nov 9 | Real-data run (API moved to a V2 endpoint); benchmarks of all implementations on real data | done |
-| Dec 8 | Presentation | |
-| Dec 16 | Final report | |
+| Dec 8 | Presentation | done (Korean, 3–4 min) |
+| Dec 16 | Final report | done: [report/FINAL_REPORT.md](report/FINAL_REPORT.md) |
