@@ -20,8 +20,8 @@ HERE = Path(__file__).resolve().parent
 
 CSS = """
 @page { size: A4; margin: 15mm 16mm; }
-body { font-family: "Inter", "Noto Sans CJK KR", "Noto Sans KR", "Helvetica Neue", Arial, sans-serif;
-       font-size: 10.5pt; line-height: 1.5; color: #16202a; }
+body { font-family: "Noto Sans KR", "Noto Sans CJK KR", "Inter", "Helvetica Neue", Arial, sans-serif;
+       font-size: 10.5pt; line-height: 1.6; color: #16202a; word-break: keep-all; }
 h1 { font-size: 22pt; margin: 0 0 4pt; color: #13202e; }
 h2 { font-size: 14pt; margin: 18pt 0 6pt; color: #13202e; border-bottom: 1.5pt solid #2a78d6; padding-bottom: 2pt; }
 h3 { font-size: 11.5pt; margin: 12pt 0 4pt; color: #13202e; }
